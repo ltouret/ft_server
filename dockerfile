@@ -11,19 +11,12 @@ RUN apt-get update \
 	&& apt-get -y install php-fpm php-mysql \
 	&& apt-get -y install php-mbstring php-zip php-gd \ 
 	&& apt-get -y install htop
-	#&& apt-get -y install wordpress
 
 COPY srcs/default /etc/nginx/sites-available/
 COPY srcs/wp-config.php /var/www/html/wordpress/ 
+COPY srcs/config.inc.php /var/www/html/phpmyadmin/
 
 ADD srcs/start.sh /
 RUN chmod +x /start.sh
 
 CMD ["/start.sh"]
-
-#ENV MYSQL_ROOT_PASSWORD=test
-#ENV MYSQL_ALLOW_EMPTY_PASSWORD=yes
-#ENV MYSQL_DATABASE=wordpress
-#ENV MYSQL_USER=waton
-#ENV MYSQL_PASSWORD=password
-

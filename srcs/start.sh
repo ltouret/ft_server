@@ -8,28 +8,29 @@ service mysql start
 
 ## Creating DB
 
+mariadb -e "SET PASSWORD FOR 'root'@'localhost' = PASSWORD('toor');"
 mariadb -e "CREATE DATABASE wordpress DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci;"
 mariadb -e "GRANT ALL ON wordpress.* TO 'wordpress_user'@'localhost' IDENTIFIED BY 'password';"
+mariadb -e "GRANT ALL PRIVILEGES ON phpmyadmin.* TO 'pma'@'localhost' IDENTIFIED BY 'pmapass';"
 mariadb -e "FLUSH PRIVILEGES;"
+service mysql restart
 
 ## Conf Wordpress
 
-mkdir /var/www/html/wordpress
-cd /tmp
 wget https://wordpress.org/latest.tar.gz
 tar xzvf latest.tar.gz
-rm /tmp/wordpress/wp-config-sample.php
-cp -a /tmp/wordpress/. /var/www/html/wordpress
+rm /var/www/html/wordpress/wp-config-sample.php
 chown -R www-data:www-data /var/www/html/wordpress
+rm latest.tar.gz
 
 ## Conf phpMyAdmin --> check this tomorrow
-mkdir /var/www/html/phpmyadmin
-cd /tmp
+
 wget https://files.phpmyadmin.net/phpMyAdmin/4.9.5/phpMyAdmin-4.9.5-all-languages.tar.gz 
-mv phpMyAdmin-4.9.5-all-languages/ /usr/share/phpmyadmin
-mkdir -p /var/lib/phpmyadmin/tmp
-chown -R www-data:www-data /var/lib/phpmyadmin
-cp /usr/share/phpmyadmin/config.sample.inc.php /usr/share/phpmyadmin/config.inc.php
+tar xzvf phpMyAdmin-4.9.5-all-languages.tar.gz
+mv phpMyAdmin-4.9.5-all-languages/* /var/www/html/phpmyadmin/
+rm phpmyadmin/config.sample.inc.php
+chown -R www-data:www-data /var/www/html/phpmyadmin
+rm -rf phpMyAdmin-4.9.5-all-languages.tar.gz phpMyAdmin-4.9.5-all-languages
 
 ## to keep container running
 
