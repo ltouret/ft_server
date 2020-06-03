@@ -1,13 +1,8 @@
 #!/bin/bash
 
-service nginx  start #nginx -g 'daemon off;'
-echo "launched nginx"
-service php7.3-fpm start
-echo "launched php7.3"
+## Creating DB & users
+
 service mysql start
-
-## Creating DB
-
 mariadb -e "SET PASSWORD FOR 'root'@'localhost' = PASSWORD('toor');"
 mariadb -e "CREATE DATABASE wordpress DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci;"
 mariadb -e "GRANT ALL ON wordpress.* TO 'wordpress_user'@'localhost' IDENTIFIED BY 'password';"
@@ -23,7 +18,7 @@ rm /var/www/html/wordpress/wp-config-sample.php
 chown -R www-data:www-data /var/www/html/wordpress
 rm latest.tar.gz
 
-## Conf phpMyAdmin --> check this tomorrow
+## Conf phpMyAdmin
 
 wget https://files.phpmyadmin.net/phpMyAdmin/4.9.5/phpMyAdmin-4.9.5-all-languages.tar.gz 
 tar xzvf phpMyAdmin-4.9.5-all-languages.tar.gz
@@ -32,6 +27,15 @@ rm phpmyadmin/config.sample.inc.php
 chown -R www-data:www-data /var/www/html/phpmyadmin
 rm -rf phpMyAdmin-4.9.5-all-languages.tar.gz phpMyAdmin-4.9.5-all-languages
 
-## to keep container running
+## Conf ssl
 
-tail -f /dev/null
+openssl req -nodes -newkey rsa:2048 -keyout server.key -out server.csr -subj "/C=GB/ST=London/L=London/O=Global Security/OU=IT Department/CN=example.com"
+openssl x509 -req -days 365 -in server.csr -signkey server.key -out server.crt
+cp server.crt /etc/ssl/ssl.crt
+cp server.key /etc/ssl/ssl.key
+rm server.*
+
+## Start services & keep container running
+
+service php7.3-fpm start
+nginx -g 'daemon off;'

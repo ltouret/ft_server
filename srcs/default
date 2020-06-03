@@ -1,11 +1,24 @@
 server {
-	listen 80;
-	listen [::]:80;
+	listen 80 default_server;
+	listen [::]:80 default_server;
+
+	server_name _;
+
+	return 301 https://$host$request_uri;
+}
+
+server {
+	listen 443 ssl default_server;
+	listen [::]:443 ssl default_server;
+
+	ssl_certificate			/etc/ssl/ssl.crt;
+	ssl_certificate_key		/etc/ssl/ssl.key;
 
 	root /var/www/html;
+
 	index index.php index.html index.htm index.nginx-debian.html;
 
-	server_name html;
+	server_name _;
 
 	location = /favicon.ico { log_not_found off; access_log off; }
 	location = /robots.txt { log_not_found off; access_log off; allow all; }
