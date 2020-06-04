@@ -20,4 +20,4 @@ COPY srcs/config.inc.php /var/www/html/phpmyadmin/
 # Copy & run srcs/start.sh
 COPY srcs/start.sh /
 RUN chmod +x /start.sh
-CMD ["/start.sh"]
+ENTRYPOINT ["/start.sh"]

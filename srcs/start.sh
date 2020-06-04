@@ -35,7 +35,19 @@ cp server.crt /etc/ssl/ssl.crt
 cp server.key /etc/ssl/ssl.key
 rm server.*
 
-## Start services & keep container running
+## Handle autoindex
+
+mkdir /var/www/html/autoindex/
+if [ "$1" == "off" ]; then
+	sed -i '32d' /etc/nginx/sites-available/default
+	echo "<h1>Autoindex off</h1>" > autoindex/index.html
+	echo Autoindex is "$1"
+else
+	touch /var/www/html/autoindex/autoindex_on.txt
+	echo Autoindex is on
+fi
+
+## Start services &  keep container running
 
 service php7.3-fpm start
 nginx -g 'daemon off;'
